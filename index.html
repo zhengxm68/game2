@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>宝宝识字 - 图片·汉字·英语</title>
+    <style>
+        :root {
+            --sky: #87CEEB;
+            --nature: #6BCB77;
+            --family: #FFB6C1;
+            --food: #FFB347;
+            --gold: #FFD700;
+            --card-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+            background: linear-gradient(180deg, #FFFEF9 0%, #FFF5E6 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: manipulation;
+            padding: 12px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            min-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 顶部栏 */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 26px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #5D4037;
+        }
+        .stars-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #FFFDE7;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 2px dashed #FFD54F;
+        }
+        .stars-box .star-icon {
+            font-size: 1.5rem;
+        }
+        .stars-box .count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #E8A800;
+            min-width: 24px;
+            text-align: center;
+        }
+        .reset-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #DDD;
+            background: #FFF;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* 世界选择 */
+        .world-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .world-card {
+            aspect-ratio: 1 / 1;
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 3px solid transparent;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .world-card:active {
+            transform: scale(0.94);
+        }
+        .world-card.sky {
+            background: #E8F4FD;
+            border-color: #B3E5FC;
+        }
+        .world-card.nature {
+            background: #E8F5E9;
+            border-color: #A5D6A7;
+        }
+        .world-card.family {
+            background: #FCE4EC;
+            border-color: #F48FB1;
+        }
+        .world-card.food {
+            background: #FFF3E0;
+            border-color: #FFCC80;
+        }
+        .world-card.completed {
+            border-color: #FFD700 !important;
+            box-shadow: 0 0 24px rgba(255,215,0,0.4);
+        }
+        .world-emoji {
+            font-size: 3.4rem;
+        }
+        .world-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .world-progress {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        /* 学习卡片 */
+        .learn-card {
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px 24px;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 4px solid #F0E8D8;
+            min-height: 380px;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .learn-card:active {
+            transform: scale(0.96);
+            border-color: #FFD54F;
+        }
+        .stage-dots {
+            display: flex;
+            gap: 8px;
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #E0D5C5;
+            transition: 0.3s;
+        }
+        .dot.active {
+            background: #FF9800;
+            box-shadow: 0 0 10px rgba(255,152,0,0.5);
+        }
+        .dot.done {
+            background: #FFD54F;
+        }
+        .display-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .big-emoji {
+            font-size: 8rem;
+            animation: pop 0.4s ease-out;
+        }
+        .hanzi-big {
+            font-size: 7rem;
+            font-weight: 900;
+            color: #3D2C2C;
+            animation: pop 0.4s ease-out;
+        }
+        .english-big {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #1565C0;
+            text-transform: uppercase;
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.3); opacity: 0; }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .hint-text {
+            font-size: 1rem;
+            color: #9E9E9E;
+            font-weight: 500;
+        }
+        .tap-hint {
+            font-size: 0.85rem;
+            color: #BDBDBD;
+            animation: float 2s infinite;
+        }
+        @keyframes float {
+            0%,100% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-6px); }
+        }
+
+        /* 底部按钮 */
+        .nav-row {
+            display: flex;
+            gap: 12px;
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 20px;
+            border: 3px solid #E8DDD0;
+            background: #FFFEF9;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .nav-btn:active {
+            background: #F5EDE0;
+            transform: scale(0.94);
+        }
+        .nav-btn.primary {
+            background: #FF9800;
+            color: #FFF;
+            border-color: #FF9800;
+        }
+
+        /* 庆祝弹窗 */
+        .modal-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.5); z-index:999;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal-dialog {
+            background: #FFF; border-radius: 28px; padding: 32px 24px;
+            text-align: center; max-width: 320px; width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <div class="top-bar">
+            <span class="title">📖 宝宝识字</span>
+            <div class="stars-box" id="starsDisplay">
+                <span class="star-icon">⭐</span>
+                <span class="count" id="starCount">0</span>
+                <span style="font-size:0.75rem;color:#888;">/20</span>
+            </div>
+            <button class="reset-btn" id="resetBtn">🔄</button>
+        </div>
+        <div id="mainStage" style="flex:1; display:flex; align-items:center; justify-content:center;"></div>
+        <div class="nav-row" id="navRow"></div>
+    </div>
+
+    <div class="modal-overlay" id="completionModal" style="display:none;">
+        <div class="modal-dialog">
+            <div style="font-size:3rem;">🎉🏆🎉</div>
+            <h2>宝宝太厉害了！</h2>
+            <p>20个字都认识啦！</p>
+            <button onclick="closeModal()" style="margin-top:12px; padding:12px 28px; border-radius:20px; background:#FF9800; color:#FFF; border:none; font-size:1.1rem; font-weight:700;">继续玩 🎈</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== 20个常见字数据 ==========
+            const worlds = [
+                {
+                    id: 'sky',
+                    name: '天空',
+                    emoji: '☁️',
+                    colorClass: 'sky',
+                    chars: [
+                        { char: '日', emoji: '☀️', english: 'sun', hint: '太阳' },
+                        { char: '月', emoji: '🌙', english: 'moon', hint: '月亮' },
+                        { char: '云', emoji: '☁️', english: 'cloud', hint: '云朵' },
+                        { char: '雨', emoji: '🌧️', english: 'rain', hint: '下雨' },
+                        { char: '风', emoji: '💨', english: 'wind', hint: '刮风' }
+                    ]
+                },
+                {
+                    id: 'nature',
+                    name: '自然',
+                    emoji: '🌳',
+                    colorClass: 'nature',
+                    chars: [
+                        { char: '山', emoji: '⛰️', english: 'mountain', hint: '大山' },
+                        { char: '水', emoji: '💧', english: 'water', hint: '水流' },
+                        { char: '火', emoji: '🔥', english: 'fire', hint: '火焰' },
+                        { char: '木', emoji: '🌲', english: 'tree', hint: '树木' },
+                        { char: '豆', emoji: '🫘', english: 'bean', hint: '豆子' }
+                    ]
+                },
+                {
+                    id: 'family',
+                    name: '家人',
+                    emoji: '👨‍👩‍👧',
+                    colorClass: 'family',
+                    chars: [
+                        { char: '妈', emoji: '👩', english: 'mom', hint: '妈妈' },
+                        { char: '爸', emoji: '👨', english: 'dad', hint: '爸爸' },
+                        { char: '宝', emoji: '👶', english: 'baby', hint: '宝宝' },
+                        { char: '好', emoji: '👍', english: 'good', hint: '好棒' },
+                        { char: '走', emoji: '🚶', english: 'walk', hint: '走路' }
+                    ]
+                },
+                {
+                    id: 'food',
+                    name: '食物',
+                    emoji: '🍎',
+                    colorClass: 'food',
+                    chars: [
+                        { char: '鱼', emoji: '🐟', english: 'fish', hint: '小鱼' },
+                        { char: '肉', emoji: '🥩', english: 'meat', hint: '肉肉' },
+                        { char: '吃', emoji: '🍽️', english: 'eat', hint: '吃饭' },
+                        { char: '大', emoji: '🐘', english: 'big', hint: '好大' },
+                        { char: '小', emoji: '🐭', english: 'small', hint: '好小' }
+                    ]
+                }
+            ];
+
+            const allChars = [];
+            worlds.forEach(w => {
+                w.chars.forEach((c, i) => {
+                    allChars.push({ ...c, worldId: w.id, worldName: w.name, worldEmoji: w.emoji, index: i });
+                });
+            });
+
+            // 状态
+            const STORAGE_KEY = 'baby_reading_stars_v1';
+            let collectedStars = {};   // { char: true }
+            let currentView = 'worlds';
+            let currentWorldId = null;
+            let currentCharIdx = 0;    // 在 allChars 中的索引
+            let currentStage = 0;      // 0=图片, 1=汉字, 2=英文
+
+            // 语音朗读
+            function speak(text, lang) {
+                if (!window.speechSynthesis) return;
+                window.speechSynthesis.cancel(); // 避免重叠
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = lang;
+                utter.rate = 0.8;
+                utter.pitch = 1.1;
+                window.speechSynthesis.speak(utter);
+            }
+
+            // 存储
+            function loadStars() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) collectedStars = JSON.parse(saved);
+                } catch(e) { collectedStars = {}; }
+            }
+            function saveStars() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectedStars)); } catch(e) {}
+            }
+            function getStarCount() {
+                return Object.values(collectedStars).filter(v => v).length;
+            }
+            function isCompleted(char) { return !!collectedStars[char]; }
+            function isWorldDone(worldId) {
+                const w = worlds.find(w => w.id === worldId);
+                return w && w.chars.every(c => isCompleted(c.char));
+            }
+            function awardStar(char) {
+                if (!collectedStars[char]) {
+                    collectedStars[char] = true;
+                    saveStars();
+                    return true;
+                }
+                return false;
+            }
+
+            // 渲染
+            function renderAll() {
+                updateStarDisplay();
+                if (currentView === 'worlds') renderWorlds();
+                else renderLearn();
+                renderNav();
+            }
+
+            function updateStarDisplay() {
+                document.getElementById('starCount').textContent = getStarCount();
+            }
+
+            function renderWorlds() {
+                const stage = document.getElementById('mainStage');
+                let html = '<div class="world-grid">';
+                worlds.forEach(w => {
+                    const done = isWorldDone(w.id);
+                    const doneCount = w.chars.filter(c => isCompleted(c.char)).length;
+                    html += `
+                    <div class="world-card ${w.colorClass}${done ? ' completed' : ''}" onclick="app.openWorld('${w.id}')">
+                        <span class="world-emoji">${w.emoji}</span>
+                        <span class="world-name">${w.name}</span>
+                        <span class="world-progress">${done ? '✅' : '⭐'.repeat(doneCount) + '☆'.repeat(w.chars.length - doneCount)}</span>
+                    </div>`;
+                });
+                html += '</div>';
+                stage.innerHTML = html;
+            }
+
+            function renderLearn() {
+                const charData = allChars[currentCharIdx];
+                if (!charData) return;
+                const stageLabels = ['看看这是什么？', '认识汉字', '英语怎么读？'];
+                let content = '';
+                if (currentStage === 0) content = `<div class="big-emoji">${charData.emoji}</div>`;
+                else if (currentStage === 1) content = `<div class="hanzi-big">${charData.char}</div>`;
+                else content = `<div class="english-big">${charData.english}</div>`;
+
+                let dots = '';
+                for (let i = 0; i < 3; i++) {
+                    let cls = 'dot';
+                    if (i < currentStage) cls += ' done';
+                    if (i === currentStage) cls += ' active';
+                    dots += `<span class="${cls}"></span>`;
+                }
+
+                const stage = document.getElementById('mainStage');
+                stage.innerHTML = `
+                <div class="learn-card" id="learnCard" onclick="app.nextStage()">
+                    <div class="stage-dots">${dots}</div>
+                    <div class="display-content">${content}</div>
+                    <div class="hint-text">${stageLabels[currentStage]}</div>
+                    <div class="tap-hint">👆 点一点</div>
+                </div>`;
+            }
+
+            function renderNav() {
+                const nav = document.getElementById('navRow');
+                if (currentView === 'worlds') {
+                    nav.innerHTML = `
+                        <button class="nav-btn" style="opacity:0.5;">🏠 选世界</button>
+                        <button class="nav-btn primary" onclick="app.continueLearn()">📖 继续学习</button>`;
+                } else {
+                    nav.innerHTML = `
+                        <button class="nav-btn" onclick="app.goWorlds()">🏠 回世界</button>
+                        <button class="nav-btn" onclick="app.nextWord()">➡️ 下一个</button>`;
+                }
+            }
+
+            // 逻辑
+            function openWorld(worldId) {
+                const world = worlds.find(w => w.id === worldId);
+                if (!world) return;
+                currentWorldId = worldId;
+                // 找第一个未完成的字
+                let idx = 0;
+                for (let i = 0; i < world.chars.length; i++) {
+                    if (!isCompleted(world.chars[i].char)) { idx = i; break; }
+                }
+                const char = allChars.find(c => c.worldId === worldId && c.index === idx);
+                if (char) currentCharIdx = allChars.indexOf(char);
+                currentStage = 0;
+                currentView = 'learn';
+                renderAll();
+            }
+
+            function nextStage() {
+                const charData = allChars[currentCharIdx];
+                if (!charData) return;
+                if (currentStage < 2) {
+                    currentStage++;
+                    // 朗读
+                    if (currentStage === 1) speak(charData.char, 'zh-CN');
+                    else if (currentStage === 2) speak(charData.english, 'en-US');
+                    // 获得星星
+                    if (currentStage === 2) {
+                        const isNew = awardStar(charData.char);
+                        if (isNew) updateStarDisplay();
+                    }
+                    updateCardVisual();
+                } else {
+                    // 已完成，进入下一个字
+                    nextWord();
+                }
+            }
+
+            function updateCardVisual() {
+                const card = document.getElementById('learnCard');
+                if (!card) return;
+                const charData = allChars[currentCharIdx];
+                const stageLabels = ['看看这是什么？', '认识汉字', '英语怎么读？'];
+                const display = card.querySelector('.display-content');
+                const hint = card.querySelector('.hint-text');
+                const dots = card.querySelectorAll('.dot');
+                if (display) {
+                    if (currentStage === 0) display.innerHTML = `<div class="big-emoji">${charData.emoji}</div>`;
+                    else if (currentStage === 1) display.innerHTML = `<div class="hanzi-big">${charData.char}</div>`;
+                    else display.innerHTML = `<div class="english-big">${charData.english}</div>`;
+                }
+                if (hint) hint.textContent = stageLabels[currentStage];
+                dots.forEach((d, i) => {
+                    d.className = 'dot';
+                    if (i < currentStage) d.classList.add('done');
+                    if (i === currentStage) d.classList.add('active');
+                });
+            }
+
+            function nextWord() {
+                const charData = allChars[currentCharIdx];
+                if (!charData) return;
+                const world = worlds.find(w => w.id === charData.worldId);
+                // 找该世界下一个未完成的
+                let nextIdx = -1;
+                for (let i = 0; i < world.chars.length; i++) {
+                    const c = world.chars[i];
+                    const globalIdx = allChars.findIndex(a => a.worldId === world.id && a.index === i);
+                    if (!isCompleted(c.char) && globalIdx !== currentCharIdx) {
+                        nextIdx = globalIdx;
+                        break;
+                    }
+                }
+                if (nextIdx !== -1) {
+                    currentCharIdx = nextIdx;
+                    currentStage = 0;
+                    renderAll();
+                } else {
+                    // 这个世界完成了
+                    if (isWorldDone(world.id) && getStarCount() >= 20) {
+                        document.getElementById('completionModal').style.display = 'flex';
+                    }
+                    goWorlds();
+                }
+            }
+
+            function goWorlds() {
+                currentView = 'worlds';
+                currentWorldId = null;
+                currentStage = 0;
+                renderAll();
+            }
+
+            function continueLearn() {
+                // 找到第一个有未完成字的世界
+                for (const w of worlds) {
+                    if (!isWorldDone(w.id)) {
+                        openWorld(w.id);
+                        return;
+                    }
+                }
+                // 全部完成则打开第一个世界
+                openWorld(worlds[0].id);
+            }
+
+            function resetProgress() {
+                if (confirm('确定要重新开始吗？小星星会清空哦～')) {
+                    collectedStars = {};
+                    saveStars();
+                    goWorlds();
+                }
+            }
+
+            function closeModal() {
+                document.getElementById('completionModal').style.display = 'none';
+            }
+
+            // 初始化
+            loadStars();
+            if (getStarCount() >= 20) {
+                setTimeout(() => document.getElementById('completionModal').style.display = 'flex', 500);
+            }
+            renderAll();
+            document.getElementById('resetBtn').addEventListener('click', resetProgress);
+
+            window.app = {
+                openWorld,
+                nextStage,
+                nextWord,
+                goWorlds,
+                continueLearn
+            };
+            window.closeModal = closeModal;
+        })();
+    </script>
+</body>
+</html>
